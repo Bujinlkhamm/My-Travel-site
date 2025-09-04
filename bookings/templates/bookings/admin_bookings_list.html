@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Admin - Bookings List</title>
+    <style>
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f4f4f4;
+        }
+
+        a {
+            text-decoration: none;
+            margin-right: 5px;
+        }
+
+        form {
+            display: inline-block;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>All Bookings (Admin)</h1>
+
+    <!-- Export Button -->
+    <a href="{% url 'export_bookings_csv' %}?q={{ query }}&status={{ status_filter }}"
+        style="margin-bottom: 20px; display:inline-block; padding: 8px 12px; background-color:#4CAF50; color:white; text-decoration:none; border-radius:4px;">
+        Export Filtered Bookings to CSV
+    </a>
+
+    <!-- Search & Filter -->
+    <form method="get">
+        <input type="text" name="q" placeholder="Search by destination or user" value="{{ query }}">
+        <select name="status">
+            <option value="all" {% if status_filter=='all' %}selected{% endif %}>All Statuses</option>
+            <option value="pending" {% if status_filter=='pending' %}selected{% endif %}>Pending</option>
+            <option value="confirmed" {% if status_filter=='confirmed' %}selected{% endif %}>Confirmed</option>
+            <option value="completed" {% if status_filter=='completed' %}selected{% endif %}>Completed</option>
+            <option value="cancelled" {% if status_filter=='cancelled' %}selected{% endif %}>Cancelled</option>
+        </select>
+        <button type="submit">Filter</button>
+    </form>
+
+    <!-- Status Legend -->
+    <div style="margin-bottom: 10px;">
+        <strong>Status Legend:</strong>
+        <span style="color: orange;">Pending</span> |
+        <span style="color: green;">Confirmed</span> |
+        <span style="color: blue;">Completed</span> |
+        <span style="color: red;">Cancelled</span>
+    </div>
+
+    {% if messages %}
+    <ul>
+        {% for message in messages %}
+        <li>{{ message }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if bookings %}
+    <form method="post" action="{% url 'bulk_update_bookings' %}">
+        {% csrf_token %}
+        <select name="status" required>
+            <option value="">--Select Status--</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+        </select>
+        <button type="submit">Update Selected Bookings</button>
+
+        <table>
+            <tr>
+                <th><input type="checkbox" id="select-all"></th>
+                <th>User</th>
+                <th>Destination</th>
+                <th>Travel Date</th>
+                <th>Return Date</th>
+                <th>People</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th>Quick Action</th>
+            </tr>
+            {% for booking in bookings %}
+            <tr>
+                <td><input type="checkbox" name="booking_ids" value="{{ booking.id }}"></td>
+                <td>{{ booking.user.username }}</td>
+                <td>{{ booking.destination }}</td>
+                <td>{{ booking.travel_date }}</td>
+                <td>{{ booking.return_date }}</td>
+                <td>{{ booking.num_people }}</td>
+                <td>${{ booking.total_price }}</td>
+                <td>{{ booking.status }}</td>
+                <td>
+                    {% if booking.status != "completed" and booking.status != "cancelled" %}
+                    <a href="{% url 'update_booking_status' booking.id 'confirmed' %}">Confirm</a>
+                    <a href="{% url 'update_booking_status' booking.id 'completed' %}">Complete</a>
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+                <!-- 👇 Quick Action Dropdown goes here -->
+                <td>
+                    <form method="post" action="{% url 'update_booking_status_quick' booking.id %}">
+                        {% csrf_token %}
+                        <select name="status" onchange="this.form.submit()">
+                            {% for value, label in booking.BOOKING_STATUS_CHOICES %}
+                            <option value="{{ value }}" {% if booking.status==value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </form>
+
+    <script>
+        // JS to select/deselect all checkboxes
+        document.getElementById('select-all').addEventListener('change', function (e) {
+            const checkboxes = document.querySelectorAll('input[name="booking_ids"]');
+            checkboxes.forEach(cb => cb.checked = e.target.checked);
+        });
+    </script>
+
+    <table>
+        <tr>
+            <th>User</th>
+            <th>Destination</th>
+            <th>Travel Date</th>
+            <th>Return Date</th>
+            <th>People</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+        {% for booking in bookings %}
+        <tr>
+            {% if booking.status == "pending" %} style="background-color: #fff3cd;"
+            {% elif booking.status == "confirmed" %} style="background-color: #d4edda;"
+            {% elif booking.status == "completed" %} style="background-color: #cce5ff;"
+            {% elif booking.status == "cancelled" %} style="background-color: #f8d7da;"
+            {% endif %}
+            >
+            <td><input type="checkbox" name="booking_ids" value="{{ booking.id }}"></td>
+            <td>{{ booking.user.username }}</td>
+            <td>{{ booking.destination }}</td>
+            <td>{{ booking.travel_date }}</td>
+            <td>{{ booking.return_date }}</td>
+            <td>{{ booking.num_people }}</td>
+            <td>${{ booking.total_price }}</td>
+            <td>
+                {% if booking.status == "pending" %}
+                <span style="color: orange; font-weight: bold;">Pending</span>
+                {% elif booking.status == "confirmed" %}
+                <span style="color: green; font-weight: bold;">Confirmed</span>
+                {% elif booking.status == "completed" %}
+                <span style="color: blue; font-weight: bold;">Completed</span>
+                {% elif booking.status == "cancelled" %}
+                <span style="color: red; font-weight: bold;">Cancelled</span>
+                {% else %}
+                {{ booking.status }}
+                {% endif %}
+            </td>
+
+            <td>
+                {% if booking.status != "completed" and booking.status != "cancelled" %}
+                <a href="{% url 'update_booking_status' booking.id 'confirmed' %}">Confirm</a>
+                <a href="{% url 'update_booking_status' booking.id 'completed' %}">Complete</a>
+                {% else %}
+                -
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <!-- Pagination -->
+    <div style="margin-top: 20px;">
+        {% if bookings.has_previous %}
+        <a href="?page={{ bookings.previous_page_number }}&q={{ query }}&status={{ status_filter }}">« Previous</a>
+        {% endif %}
+
+        Page {{ bookings.number }} of {{ bookings.paginator.num_pages }}
+
+        {% if bookings.has_next %}
+        <a href="?page={{ bookings.next_page_number }}&q={{ query }}&status={{ status_filter }}">Next »</a>
+        {% endif %}
+    </div>
+
+    {% else %}
+    <p>No bookings found.</p>
+    {% endif %}
+</body>
+
+</html>

@@ -1,0 +1,77 @@
+{% extends "travel/base.html" %}
+
+{% block content %}
+<!-- Slider/Carousel -->
+<div id="featuredCarousel" class="carousel slide mb-4" data-bs-ride="carousel">
+    <div class="carousel-inner">
+        {% for season, trips in trips_by_season.items %}
+            {% for trip in trips|slice:":3" %} <!-- Use first few trips per season for variety -->
+                <div class="carousel-item {% if forloop.first and forloop.parentloop.first %}active{% endif %}">
+                    {% if trip.image %}
+                        <img src="{{ trip.image.url }}" class="d-block w-100" alt="{{ trip.title }}">
+                    {% else %}
+                        <img src="https://via.placeholder.com/1200x500?text={{ trip.region }}" class="d-block w-100" alt="{{ trip.region }}">
+                    {% endif %}
+                    <div class="carousel-caption d-none d-md-block">
+                        <h5>Mongolia Journeys</h5>
+                        <p>Treks, Cycling, and Cultural Adventures in Mongolia!</p>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#featuredCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#featuredCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    </button>
+</div>
+
+<!-- Featured Journeys Intro -->
+<h2 class="mb-3">FEATURED JOURNEYS</h2>
+<p>Soulful journeys to Mongolia's vast steppes and remote regions, featuring unique guided camping treks, bicycle trips, and cultural tours. Explore the Gobi Desert, Altai Mountains, and nomadic traditions with eco-friendly adventures led by experienced guides. These trips offer stunning landscapes, cultural immersion, and opportunities for photography, all tailored for an unforgettable Mongolian experience.</p>
+
+<!-- Trips by Season -->
+{% for season, trips in trips_by_season.items %}
+    <h3 class="mt-5">{{ season }}</h3>
+    <div class="row">
+        {% for trip in trips %}
+            <div class="col-md-6 col-lg-4 trip-card">
+                <div class="card">
+                    {% if trip.image %}
+                        <img src="{{ trip.image.url }}" class="card-img-top" alt="{{ trip.title }}">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ trip.title }}</h5>
+                        <p class="card-text">{{ trip.description|truncatewords:50 }}...</p>
+                        <p>{{ trip.dates }} ({{ trip.duration_days }} Days) – {{ trip.style }} – {{ trip.leaders }} ({{ trip.status }})</p>
+                        {% if trip.link %}
+                            <a href="{{ trip.link }}" class="btn btn-primary">See More</a>
+                        {% endif %}
+                        <a href="{% url 'book_trip' %}?trip={{ trip.id }}" class="btn btn-secondary">Book Now</a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <p>No trips available for this season.</p>
+        {% endfor %}
+    </div>
+{% endfor %}
+
+<!-- My Recent Bookings -->
+<h2 class="mt-5">My Recent Bookings</h2>
+{% if user.is_authenticated %}
+    {% if user_bookings %}
+        <ul>
+            {% for booking in user_bookings %}
+                <li>{{ booking.destination }} - {{ booking.travel_date|date:"M d, Y" }}</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>You have no bookings yet. <a href="{% url 'book_trip' %}">Book Now</a></p>
+    {% endif %}
+{% else %}
+    <p>Please login to see your bookings.</p>
+{% endif %}
+{% endblock %}

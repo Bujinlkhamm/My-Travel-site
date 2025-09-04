@@ -1,0 +1,31 @@
+{% extends "travel/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Book a Trip</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label">Destination</label>
+            <input type="text" name="destination" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Travel Date</label>
+            <input type="date" name="travel_date" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Return Date</label>
+            <input type="date" name="return_date" class="form-control">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Number of People</label>
+            <input type="number" name="num_people" class="form-control" value="1" min="1" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Special Requests</label>
+            <textarea name="special_requests" class="form-control"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Confirm Booking</button>
+    </form>
+</div>
+{% endblock %}

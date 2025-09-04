@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Bookings</title>
+</head>
+<body>
+    <h1>My Bookings</h1>
+
+    {% if bookings %}
+        <ul>
+            {% for booking in bookings %}
+                <li>
+                    <strong>{{ booking.destination }}</strong><br>
+                    Travel Date: {{ booking.travel_date }} → Return: {{ booking.return_date }}<br>
+                    People: {{ booking.num_people }}<br>
+                    Price: ${{ booking.total_price }}<br>
+                    Status: {{ booking.status }}
+                    {% if booking.status != "cancelled" and booking.status != "completed" %}
+                    <form method="POST" action="{% url 'cancel_booking' booking.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit">Cancel Booking</button>
+                    </form>
+                {% endif %}
+                </li>
+                <hr>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>You don’t have any bookings yet.</p>
+    {% endif %}
+
+    {% if messages %}
+    <ul>
+        {% for message in messages %}
+            <li>{{ message }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    <a href="{% url 'create_booking' %}">➕ Make a new booking</a>
+</body>
+</html>

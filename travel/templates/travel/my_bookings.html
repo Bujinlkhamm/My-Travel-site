@@ -1,0 +1,37 @@
+{% extends "travel/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>My Bookings</h2>
+    {% if bookings %}
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Booking Ref</th>
+                    <th>Destination</th>
+                    <th>Travel Date</th>
+                    <th>Return Date</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th>Total Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                <tr>
+                    <td>{{ booking.booking_reference }}</td>
+                    <td>{{ booking.destination }}</td>
+                    <td>{{ booking.travel_date }}</td>
+                    <td>{{ booking.return_date|default:"-" }}</td>
+                    <td>{{ booking.status }}</td>
+                    <td>{{ booking.payment_status }}</td>
+                    <td>{{ booking.total_price }} {{ booking.currency }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>You don’t have any bookings yet.</p>
+    {% endif %}
+</div>
+{% endblock %}
